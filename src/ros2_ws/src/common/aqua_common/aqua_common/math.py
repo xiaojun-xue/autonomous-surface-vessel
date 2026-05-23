@@ -25,7 +25,14 @@ def haversine_distance(lat1: float, lon1: float, lat2: float, lon2: float) -> fl
 
 
 def bearing_to(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    """Calculate bearing from point 1 to point 2 (radians, 0=north)."""
+    """Calculate bearing from point 1 to point 2 (radians, 0=north).
+
+    Returns radians in [-pi, pi], where positive is east of north
+    and negative is west of north. Returns NaN if both points are identical.
+    """
+    if lat1 == lat2 and lon1 == lon2:
+        return float('nan')
+
     dlon = math.radians(lon2 - lon1)
     lat1_rad = math.radians(lat1)
     lat2_rad = math.radians(lat2)

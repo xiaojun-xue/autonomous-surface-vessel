@@ -59,3 +59,18 @@ def test_bearing_north():
 def test_bearing_east():
     bearing = bearing_to(0.0, 0.0, 0.0, 1.0)
     assert abs(bearing - math.pi / 2) < 0.01
+
+
+def test_bearing_south():
+    bearing = bearing_to(1.0, 0.0, 0.0, 0.0)
+    assert abs(bearing - math.pi) < 0.01
+
+
+def test_bearing_west():
+    bearing = bearing_to(0.0, 0.0, 0.0, -1.0)
+    assert abs(bearing - (-math.pi / 2)) < 0.01
+
+
+def test_bearing_same_point_returns_nan():
+    bearing = bearing_to(40.0, 116.0, 40.0, 116.0)
+    assert math.isnan(bearing), "Same point should return NaN"
