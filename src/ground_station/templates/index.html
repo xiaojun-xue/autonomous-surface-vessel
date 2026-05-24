@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AQUA-X1 Ground Station</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <h1 class="logo">AQUA-X1</h1>
+            <span class="vessel-id" id="vesselId">aqua-x1-001</span>
+        </div>
+        <div class="header-center">
+            <span class="connection-status" id="connStatus">
+                <span class="status-dot offline"></span>
+                <span class="status-text">Disconnected</span>
+            </span>
+            <span class="latency" id="latency">--ms</span>
+        </div>
+        <div class="header-right">
+            <span class="mode-badge" id="modeBadge">HOLD</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-layout">
+        <!-- Map Panel -->
+        <section class="map-panel">
+            <div id="map"></div>
+        </section>
+
+        <!-- Right Panel -->
+        <aside class="right-panel">
+            <!-- Telemetry Dashboard -->
+            <section class="panel-section">
+                <h3 class="section-title">Telemetry</h3>
+                <div class="telemetry-grid">
+                    <div class="telemetry-item">
+                        <span class="telemetry-label">GPS</span>
+                        <span class="telemetry-value" id="gpsCoords">--</span>
+                    </div>
+                    <div class="telemetry-item">
+                        <span class="telemetry-label">Speed</span>
+                        <span class="telemetry-value" id="speed">0.0 m/s</span>
+                    </div>
+                    <div class="telemetry-item">
+                        <span class="telemetry-label">Heading</span>
+                        <span class="telemetry-value" id="heading">0 N</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Battery -->
+            <section class="panel-section">
+                <h3 class="section-title">Power</h3>
+                <div class="battery-display">
+                    <div class="battery-bar">
+                        <div class="battery-fill" id="batteryFill" style="width: 100%"></div>
+                    </div>
+                    <div class="battery-stats">
+                        <span id="batteryPercent">100%</span>
+                        <span id="batteryVoltage">--V</span>
+                        <span id="batteryCurrent">--A</span>
+                    </div>
+                </div>
+                <div class="solar-display">
+                    <span class="telemetry-label">Solar:</span>
+                    <span id="solarVoltage">--V</span>
+                </div>
+            </section>
+
+            <!-- Motor RPM -->
+            <section class="panel-section">
+                <h3 class="section-title">Motors</h3>
+                <div class="motor-bars">
+                    <div class="motor-item">
+                        <span class="motor-label">T1</span>
+                        <div class="motor-bar-bg"><div class="motor-bar-fill" id="motorT1" style="width: 0%"></div></div>
+                        <span class="motor-value" id="motorT1Val">0 RPM</span>
+                    </div>
+                    <div class="motor-item">
+                        <span class="motor-label">T2</span>
+                        <div class="motor-bar-bg"><div class="motor-bar-fill" id="motorT2" style="width: 0%"></div></div>
+                        <span class="motor-value" id="motorT2Val">0 RPM</span>
+                    </div>
+                    <div class="motor-item">
+                        <span class="motor-label">T3</span>
+                        <div class="motor-bar-bg"><div class="motor-bar-fill" id="motorT3" style="width: 0%"></div></div>
+                        <span class="motor-value" id="motorT3Val">0 RPM</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- System Status -->
+            <section class="panel-section">
+                <h3 class="section-title">System Health</h3>
+                <div class="status-grid">
+                    <div class="status-item" id="statusHealthy">
+                        <span class="status-icon healthy">&#10003;</span>
+                        <span>System</span>
+                    </div>
+                    <div class="status-item" id="statusLeakFront">
+                        <span class="status-icon">L</span>
+                        <span>Leak-F</span>
+                    </div>
+                    <div class="status-item" id="statusLeakRear">
+                        <span class="status-icon">L</span>
+                        <span>Leak-R</span>
+                    </div>
+                    <div class="status-item" id="statusTemp">
+                        <span class="status-icon">T</span>
+                        <span id="tempValue">--&deg;C</span>
+                    </div>
+                </div>
+                <div class="error-message" id="errorMessage"></div>
+            </section>
+
+            <!-- Joystick + Controls -->
+            <section class="panel-section">
+                <h3 class="section-title">Manual Control</h3>
+                <div id="joystickZone" class="joystick-zone"></div>
+            </section>
+
+            <!-- Mode Buttons -->
+            <section class="panel-section">
+                <h3 class="section-title">Operating Mode</h3>
+                <div class="mode-buttons">
+                    <button class="mode-btn" data-mode="0" id="modeManual">MANUAL</button>
+                    <button class="mode-btn active" data-mode="1" id="modeAuto">AUTO</button>
+                    <button class="mode-btn" data-mode="2" id="modeRTL">RTL</button>
+                    <button class="mode-btn" data-mode="3" id="modeHold">HOLD</button>
+                </div>
+            </section>
+
+            <!-- Emergency Stop -->
+            <section class="panel-section emergency-section">
+                <button class="emergency-btn" id="emergencyBtn">
+                    <span class="emergency-icon">&#9209;</span>
+                    <span>EMERGENCY STOP</span>
+                </button>
+                <div class="emergency-overlay" id="emergencyOverlay" style="display: none;">
+                    <span>EMERGENCY ACTIVE</span>
+                    <button class="disarm-btn" id="disarmBtn">HOLD 2s TO DISARM</button>
+                </div>
+            </section>
+        </aside>
+    </main>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nipplejs@0.10.1/dist/nipplejs.min.js"></script>
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/telemetry.js"></script>
+    <script src="/static/js/map.js"></script>
+    <script src="/static/js/joystick.js"></script>
+    <script src="/static/js/mode_control.js"></script>
+    <script src="/static/js/emergency.js"></script>
+</body>
+</html>

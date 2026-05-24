@@ -1,0 +1,194 @@
+/* AQUA-X1 Ground Station — Dark Navy Theme */
+:root {
+    --bg-primary: #0f0f23;
+    --bg-secondary: #1a1a2e;
+    --bg-card: #16213e;
+    --bg-hover: #1f3460;
+    --text-primary: #e0e0e0;
+    --text-secondary: #a0a0b0;
+    --text-muted: #606070;
+    --border: #2a2a4a;
+    --accent-blue: #3498db;
+    --accent-green: #4caf50;
+    --accent-orange: #ff9800;
+    --accent-red: #f44336;
+    --accent-emergency: #d32f2f;
+    --accent-yellow: #fdd835;
+    --font-mono: 'Consolas', 'Monaco', 'Courier New', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* Header */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 48px;
+    padding: 0 16px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+}
+
+.header-left { display: flex; align-items: center; gap: 12px; }
+.logo { font-size: 18px; font-weight: 700; color: var(--accent-blue); letter-spacing: 1px; }
+.vessel-id { font-size: 12px; color: var(--text-muted); font-family: var(--font-mono); }
+
+.header-center { display: flex; align-items: center; gap: 12px; }
+.connection-status { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; }
+.status-dot.online { background: var(--accent-green); box-shadow: 0 0 6px var(--accent-green); }
+.status-dot.offline { background: var(--accent-red); }
+.latency { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+
+.mode-badge {
+    font-size: 12px; font-weight: 600; padding: 4px 12px;
+    border-radius: 4px; background: var(--accent-yellow); color: #000;
+    font-family: var(--font-mono);
+}
+
+/* Main Layout */
+.main-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    height: calc(100vh - 48px);
+}
+
+/* Map Panel */
+.map-panel { position: relative; }
+#map { width: 100%; height: 100%; }
+
+/* Right Panel */
+.right-panel {
+    overflow-y: auto;
+    background: var(--bg-secondary);
+    border-left: 1px solid var(--border);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.panel-section {
+    background: var(--bg-card);
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+}
+
+/* Telemetry Grid */
+.telemetry-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+}
+
+.telemetry-item { display: flex; flex-direction: column; gap: 2px; }
+.telemetry-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
+.telemetry-value { font-size: 14px; font-family: var(--font-mono); color: var(--text-primary); }
+
+/* Battery */
+.battery-display { display: flex; flex-direction: column; gap: 6px; }
+.battery-bar {
+    height: 16px; background: #2a2a4a; border-radius: 4px; overflow: hidden;
+}
+.battery-fill {
+    height: 100%; background: var(--accent-green);
+    transition: width 0.3s ease, background 0.3s ease;
+}
+.battery-fill.warning { background: var(--accent-orange); }
+.battery-fill.critical { background: var(--accent-red); animation: pulse 1s infinite; }
+.battery-stats { display: flex; gap: 12px; font-size: 12px; font-family: var(--font-mono); }
+.solar-display { font-size: 12px; margin-top: 4px; display: flex; gap: 8px; }
+.solar-display .telemetry-label { color: var(--accent-orange); }
+
+/* Motors */
+.motor-bars { display: flex; flex-direction: column; gap: 6px; }
+.motor-item { display: flex; align-items: center; gap: 8px; }
+.motor-label { font-size: 11px; font-family: var(--font-mono); width: 20px; color: var(--accent-blue); }
+.motor-bar-bg { flex: 1; height: 8px; background: #2a2a4a; border-radius: 4px; overflow: hidden; }
+.motor-bar-fill { height: 100%; background: var(--accent-green); transition: width 0.1s; }
+.motor-value { font-size: 11px; font-family: var(--font-mono); width: 50px; text-align: right; }
+
+/* Status Grid */
+.status-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.status-item {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    font-size: 10px; color: var(--text-secondary);
+}
+.status-icon { font-size: 16px; }
+.status-icon.healthy { color: var(--accent-green); }
+.status-icon.warning { color: var(--accent-orange); }
+.status-icon.error { color: var(--accent-red); }
+.error-message {
+    margin-top: 8px; padding: 6px 8px; background: rgba(244, 67, 54, 0.1);
+    border: 1px solid var(--accent-red); border-radius: 4px;
+    font-size: 11px; color: var(--accent-red); display: none;
+}
+.error-message.active { display: block; }
+
+/* Joystick */
+.joystick-zone { height: 180px; background: var(--bg-primary); border-radius: 8px; position: relative; }
+
+/* Mode Buttons */
+.mode-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.mode-btn {
+    padding: 8px 4px; border: 1px solid var(--border); border-radius: 4px;
+    background: var(--bg-primary); color: var(--text-secondary);
+    font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    font-family: var(--font-mono);
+}
+.mode-btn:hover { background: var(--bg-hover); }
+.mode-btn.active { background: var(--accent-blue); color: #fff; border-color: var(--accent-blue); }
+.mode-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* Emergency */
+.emergency-section { position: relative; }
+.emergency-btn {
+    width: 100%; padding: 16px; background: var(--accent-emergency);
+    border: none; border-radius: 8px; color: #fff; font-size: 16px;
+    font-weight: 700; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; gap: 8px; letter-spacing: 1px;
+    transition: background 0.15s;
+}
+.emergency-btn:hover { background: #b71c1c; }
+.emergency-icon { font-size: 20px; }
+.emergency-overlay {
+    position: absolute; inset: 0; background: rgba(211, 47, 47, 0.9);
+    border-radius: 8px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px;
+}
+.emergency-overlay span { font-size: 18px; font-weight: 700; color: #fff; }
+.disarm-btn {
+    padding: 8px 16px; background: transparent; border: 2px solid #fff;
+    border-radius: 4px; color: #fff; font-size: 12px; cursor: pointer;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .main-layout { grid-template-columns: 1fr; }
+    .map-panel { height: 50vh; }
+    .right-panel { border-left: none; border-top: 1px solid var(--border); }
+}
