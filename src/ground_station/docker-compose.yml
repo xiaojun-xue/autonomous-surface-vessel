@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  mqtt-broker:
+    image: eclipse-mosquitto:2.0
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+    networks:
+      - aqua-net
+
+  ground-station:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - MQTT_BROKER=mqtt-broker
+      - MQTT_PORT=1883
+      - VESSEL_ID=aqua-x1-001
+      - MQTT_USERNAME=
+      - MQTT_PASSWORD=
+    depends_on:
+      - mqtt-broker
+    networks:
+      - aqua-net
+
+networks:
+  aqua-net:
+    driver: bridge

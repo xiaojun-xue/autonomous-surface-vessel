@@ -57,5 +57,33 @@ cd src/ros2_ws/src/bridge && python -m pytest tests/ -v
 - `docs/` -- Design specs and implementation plans
 - `models/` -- 3D printable hull designs (separate plan)
 
+## Ground Station
+
+The ground station web app provides real-time vessel monitoring and control via MQTT.
+
+### Local Development
+```bash
+cd src/ground_station
+pip install -r requirements.txt
+uvicorn server.main:app --reload --port 8000
+```
+Then open http://localhost:8000 in your browser.
+
+### Docker Deployment
+```bash
+cd src/ground_station
+docker compose up -d
+```
+This starts an MQTT broker (Mosquitto) and the ground station server on port 8000.
+
+### Configuration (Environment Variables)
+| Variable | Default | Description |
+|----------|---------|-------------|
+| MQTT_BROKER | broker.emqx.io | MQTT broker hostname |
+| MQTT_PORT | 1883 | MQTT broker port |
+| VESSEL_ID | aqua-x1-001 | Vessel identifier |
+| MQTT_USERNAME | (empty) | MQTT username (optional) |
+| MQTT_PASSWORD | (empty) | MQTT password (optional) |
+
 ## Documentation
 - [Design Spec](docs/superpowers/specs/2026-05-23-autonomous-surface-vessel-design.md)
