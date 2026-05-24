@@ -71,3 +71,15 @@ class MotorBridge(Node):
         """Write packet to UART."""
         # TODO: self.serial_port.write(packet)
         self.get_logger().debug(f'Sent packet: {packet.hex()}')
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = MotorBridge()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.shutdown()

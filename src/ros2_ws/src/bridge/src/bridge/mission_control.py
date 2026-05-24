@@ -130,3 +130,15 @@ class MissionControl(Node):
 
         # Output: forward speed + heading error
         return (speed, 0.0, bearing)
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = MissionControl()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.shutdown()
+
