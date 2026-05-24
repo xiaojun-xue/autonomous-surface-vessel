@@ -7,7 +7,7 @@ Manages transitions based on operator commands, battery level, and emergencies.
 import rclpy
 from rclpy.node import Node
 from aqua_common.types import VesselMode, Pose2D, GeoPoint
-from aqua_msgs.msg import Telemetry, VesselStatus, MissionGoal
+from aqua_msgs.msg import Telemetry, VesselStatus, MissionGoal, ModeCommand
 
 
 class MissionControl(Node):
@@ -26,6 +26,10 @@ class MissionControl(Node):
         # Publishers
         self.telemetry_pub = self.create_publisher(Telemetry, '/telemetry', 10)
         self.status_pub = self.create_publisher(VesselStatus, '/status', 10)
+
+        # Subscriptions
+        self.mode_sub = self.create_subscription(
+            ModeCommand, '/mode/command', self._on_mode_command, 10)
 
         # Parameters
         self.declare_parameter('rtl_battery_threshold', 20.0)
@@ -130,6 +134,22 @@ class MissionControl(Node):
 
         # Output: forward speed + heading error
         return (speed, 0.0, bearing)
+
+    def _on_mode_command(self, msg: ModeCommand):
+        """Handle mode command from ground station via comm_node.py."""
+        mode_map = {
+            ModeCommand.MODE_MANUAL: VesselMode.MANUAL,
+            ModeCommand.MODE_AUTO: VesselMode.AUTO,
+            ModeCommand.MODE_RTL: VesselMode.RTL,
+            ModeCommand.MODE_HOLD: VesselMode.HOLD,
+        }
+        mode = mode_map.get(msg.mode)
+        if mode is not None:
+            self.get_logger().info(
+                f'Mode command from {msg.source} (cmd_id={msg.command_id}): {mode.name}')
+            self.set_mode(mode)
+        else:
+            self.get_logger().warn(f'Unknown mode value: {msg.mode}')
 
 def main(args=None):
     rclpy.init(args=args)
