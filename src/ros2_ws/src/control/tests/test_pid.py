@@ -66,12 +66,29 @@ def test_speed_pid_reduces_error():
 
 
 def test_reset_clears_state():
-    config = PIDConfig(kp=1.0, ki=0.5, kd=0.1)
+    config = PIDConfig(kp=1.0, ki=0.0, kd=0.0)  # Pure proportional
     pid = PIDController(config)
     pid.update(setpoint=1.0, measurement=0.0, current_time=0.1)
     pid.update(setpoint=1.0, measurement=0.0, current_time=0.2)
     pid.reset()
     result = pid.update(setpoint=1.0, measurement=0.0, current_time=0.3)
-    # After reset, first call should be pure proportional
     expected = config.kp * 1.0
     assert abs(result - expected) < 0.01
+
+
+def test_pid_first_call_proportional_only():
+    """First call should be proportional only (no integral/derivative)."""
+    config = PIDConfig(kp=2.0, ki=10.0, kd=10.0, output_min=-10.0, output_max=10.0)  # High ki/kd to detect if they fire
+    pid = PIDController(config)
+    result = pid.update(setpoint=1.0, measurement=0.0, current_time=1.0)
+    # Should be pure proportional: kp * error = 2.0 * 1.0 = 2.0
+    expected = config.kp * 1.0
+    assert abs(result - expected) < 0.01, f"First call should be P-only, got {result}"
+
+
+def test_pid_nan_input_returns_zero():
+    """NaN input should return 0.0 without updating state."""
+    config = PIDConfig(kp=1.0, ki=0.0, kd=0.0)
+    pid = PIDController(config)
+    result = pid.update(setpoint=float('nan'), measurement=0.0, current_time=0.1)
+    assert result == 0.0

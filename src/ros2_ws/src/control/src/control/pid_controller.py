@@ -5,6 +5,7 @@ Provides two PID loops:
 - Heading PID: Takes desired heading (radians), outputs yaw moment (-1 to 1)
 - Speed PID: Takes desired speed (m/s), outputs forward force (-1 to 1)
 """
+import math
 import time
 from dataclasses import dataclass, field
 from aqua_common.math import angle_diff, normalize_angle
@@ -27,13 +28,13 @@ class PIDController:
     config: PIDConfig
     _integral: float = field(default=0.0, repr=False)
     _prev_error: float = field(default=0.0, repr=False)
-    _prev_time: float = field(default=0.0, repr=False)
+    _prev_time: float = field(default=None, repr=False)
 
     def reset(self):
         """Reset controller state."""
         self._integral = 0.0
         self._prev_error = 0.0
-        self._prev_time = 0.0
+        self._prev_time = None
 
     def update(self, setpoint: float, measurement: float, current_time: float = None) -> float:
         """
@@ -50,19 +51,24 @@ class PIDController:
         if current_time is None:
             current_time = time.time()
 
-        dt = current_time - self._prev_time
+        dt = current_time - self._prev_time if self._prev_time is not None else 0.0
         if dt <= 0:
             dt = 0.01  # Minimum timestep
 
         error = setpoint - measurement
 
-        # Integral with anti-windup
-        self._integral += error * dt
-        self._integral = max(-self.config.integral_max,
-                            min(self.config.integral_max, self._integral))
+        # NaN/Inf protection
+        if not math.isfinite(error):
+            return 0.0
+
+        # Integral with anti-windup (skip on first call)
+        if self._prev_time is not None:
+            self._integral += error * dt
+            self._integral = max(-self.config.integral_max,
+                                min(self.config.integral_max, self._integral))
 
         # Derivative
-        derivative = (error - self._prev_error) / dt if dt > 0 else 0.0
+        derivative = (error - self._prev_error) / dt if dt > 0 and self._prev_time is not None else 0.0
 
         # PID output
         output = (self.config.kp * error +
@@ -98,7 +104,7 @@ class HeadingPID:
             Yaw moment (-1.0 to 1.0)
         """
         error = angle_diff(desired_heading, current_heading)
-        return self.pid.update(0.0, -error, current_time)
+        return self.pid.update(error, 0.0, current_time)
 
 
 class SpeedPID:
