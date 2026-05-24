@@ -12,6 +12,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/VesselStatus.msg"
   "msg/Detection.msg"
   "msg/MissionGoal.msg"
+  "msg/ModeCommand.msg"
   DEPENDENCIES std_msgs
 )
 
